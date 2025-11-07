@@ -1,0 +1,68 @@
+@* 
+    VIEW: The "V" in MVC - responsible for displaying data to the user
+    This Razor view demonstrates:
+    1. Strongly-typed models (@model directive)
+    2. Razor syntax (@ for C# code in HTML)
+    3. HTML forms with Tag Helpers
+    4. Anti-forgery tokens for security
+*@
+
+@model IEnumerable<PostDemo.Models.Post>
+
+@{
+    // Set the layout page - defines the common HTML structure
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section>
+    <h2>Posts</h2>
+    <ul>
+        @* 
+            RAZOR SYNTAX: Loop through the Model (the posts collection)
+            @foreach is C# code that executes on the server
+            For each post, we render an <li> with title and content
+        *@
+        @foreach (var p in Model)
+        {
+            <li>
+                <strong>@p.Title</strong>
+                <p>@p.Content</p>
+            </li>
+        }
+    </ul>
+</section>
+
+<section>
+    <h2>Submit a new post</h2>
+    
+    @* 
+        HTML FORM: Posts data to the server
+        - method="post": Specifies HTTP POST
+        - asp-action="Create": Tag Helper that generates action="/Posts/Create"
+        
+        When submitted, this form sends an HTTP POST request to PostsController.Create()
+    *@
+    <form method="post" asp-action="Create">
+        <div>
+            <label for="Title">Title</label>
+            @* 
+                Input field: name="Title" matches Post.Title property
+                ASP.NET Core uses this for MODEL BINDING
+            *@
+            <input id="Title" name="Title" />
+        </div>
+        <div>
+            <label for="Content">Content</label>
+            @* Textarea for longer content: name="Content" maps to Post.Content *@
+            <textarea id="Content" name="Content"></textarea>
+        </div>
+        <button type="submit">Submit</button>
+        
+        @* 
+            ANTI-FORGERY TOKEN: Security measure to prevent CSRF attacks
+            Generates a hidden field with a token that's validated on the server
+            Must match the [ValidateAntiForgeryToken] attribute on the controller
+        *@
+        @Html.AntiForgeryToken()
+    </form>
+</section>
